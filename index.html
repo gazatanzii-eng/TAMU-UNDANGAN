@@ -1,1 +1,300 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catatan Uang Saku</title>
+  <link rel="icon" type="image/png" href="icon-192.png">
+
+<!-- Identitas dan logo aplikasi -->
+<meta name="theme-color" content="#0f5a4d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Uang Saku">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+
+<style>
+  :root{
+    --kertas:#eef2ec; --kartu:#fbfcf9; --tinta:#17302b; --redup:#5d716b;
+    --garis:#d3ddd5; --hijau:#0f5a4d; --masuk:#1b7a5a; --keluar:#b6452f; --emas:#e3a72f;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--kertas);color:var(--tinta);
+    font:16px/1.5 "Trebuchet MS","Segoe UI",system-ui,sans-serif}
+  main{max-width:720px;margin:0 auto;padding:16px 16px 48px}
+  .saldo{background:var(--hijau);color:#f3f8f4;border-radius:18px;padding:24px 22px;margin-bottom:16px;
+    border-bottom:6px solid var(--emas)}
+  .saldo p{margin:0;opacity:.8}
+  .saldo h1{margin:2px 0 14px;font-size:clamp(2rem,9vw,3rem);line-height:1.1;letter-spacing:-.02em}
+  .saldo .baris{display:flex;gap:22px;flex-wrap:wrap}
+  .saldo b{display:block;font-size:1.1rem}
+  .kartu{background:var(--kartu);border:1px solid var(--garis);border-radius:14px;padding:18px;margin-bottom:16px}
+  h2{margin:0 0 12px;font-size:1.1rem}
+  form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  label{display:flex;flex-direction:column;gap:4px;font-size:.88rem;color:var(--redup)}
+  label.penuh{grid-column:1/-1}
+  input,select,button{font:inherit}
+  input,select{padding:10px;border:1px solid var(--garis);border-radius:8px;background:#fff;color:var(--tinta)}
+  button{cursor:pointer;border:0;border-radius:8px;padding:10px 14px;background:var(--hijau);color:#fff;font-weight:600}
+  button.tipis{background:transparent;color:var(--hijau);border:1px solid var(--hijau)}
+  button.hapus{background:transparent;color:var(--keluar);padding:4px 8px;font-weight:400}
+  button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--emas);outline-offset:2px}
+  .jenis{grid-column:1/-1;display:flex;gap:8px}
+  .jenis button{flex:1;background:#fff;color:var(--tinta);border:1px solid var(--garis)}
+  .jenis button[aria-pressed="true"].out{background:var(--keluar);color:#fff;border-color:var(--keluar)}
+  .jenis button[aria-pressed="true"].in{background:var(--masuk);color:#fff;border-color:var(--masuk)}
+  .nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+  .nav strong{text-align:center}
+  .ringkas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+  .ringkas div{background:var(--kertas);border-radius:10px;padding:10px}
+  .ringkas small{display:block;color:var(--redup)}
+  .ringkas b{font-size:1rem}
+  .batang{margin:0 0 14px}
+  .batang div{display:grid;grid-template-columns:120px 1fr auto;gap:8px;align-items:center;font-size:.9rem;margin-bottom:6px}
+  .batang i{display:block;height:10px;border-radius:5px;background:var(--keluar);min-width:3px}
+  ul{list-style:none;margin:0;padding:0}
+  li{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--garis)}
+  li .isi{flex:1;min-width:0}
+  li .isi span{display:block;color:var(--redup);font-size:.83rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .in-t{color:var(--masuk);font-weight:700}.out-t{color:var(--keluar);font-weight:700}
+  .aksi{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .kosong{color:var(--redup);padding:12px 0}
+  #pesan{min-height:1.4em;margin:10px 0 0;font-size:.92rem}
+  .catatan{font-size:.85rem;color:var(--redup);margin:10px 0 0}
+  @media(max-width:480px){.ringkas{grid-template-columns:1fr}.batang div{grid-template-columns:90px 1fr auto}}
+</style>
+</head>
+<body>
+<main>
+  <header class="saldo">
+    <p>Uang yang aku punya sekarang</p>
+    <h1 id="saldo">Rp0</h1>
+    <div class="baris">
+      <span>Total masuk <b id="totMasuk">Rp0</b></span>
+      <span>Total keluar <b id="totKeluar">Rp0</b></span>
+    </div>
+  </header>
+
+  <section class="kartu">
+    <h2>Catat transaksi</h2>
+    <form id="form">
+      <div class="jenis" role="group" aria-label="Jenis transaksi">
+        <button type="button" class="out" id="bKeluar" aria-pressed="true">Pengeluaran</button>
+        <button type="button" class="in" id="bMasuk" aria-pressed="false">Pemasukan</button>
+      </div>
+      <label>Jumlah (Rp)
+        <input id="jumlah" type="number" min="1" step="1" inputmode="numeric" required placeholder="15000">
+      </label>
+      <label>Tanggal
+        <input id="tanggal" type="date" required>
+      </label>
+      <label>Kategori
+        <select id="kategori"></select>
+      </label>
+      <label>Catatan (boleh kosong)
+        <input id="catatanInput" type="text" maxlength="80" placeholder="mis. nasi goreng">
+      </label>
+      <label class="penuh"><button type="submit">Simpan</button></label>
+    </form>
+  </section>
+
+  <section class="kartu">
+    <h2>Rincian per minggu</h2>
+    <div class="nav">
+      <button class="tipis" id="prev" aria-label="Minggu sebelumnya">&lsaquo; Sebelumnya</button>
+      <strong id="labelMinggu"></strong>
+      <button class="tipis" id="next" aria-label="Minggu berikutnya">Berikutnya &rsaquo;</button>
+    </div>
+    <div class="ringkas">
+      <div><small>Masuk</small><b id="wMasuk" class="in-t">Rp0</b></div>
+      <div><small>Keluar</small><b id="wKeluar" class="out-t">Rp0</b></div>
+      <div><small>Selisih</small><b id="wSelisih">Rp0</b></div>
+    </div>
+    <div class="batang" id="batang"></div>
+    <ul id="daftar"></ul>
+  </section>
+
+  <section class="kartu">
+    <h2>Backup data</h2>
+    <div class="aksi">
+      <button id="dlMinggu">Download minggu ini</button>
+      <button id="dlSemua" class="tipis">Download semua data</button>
+      <button id="ul" class="tipis">Upload backup</button>
+      <input id="file" type="file" accept="application/json,.json" hidden>
+    </div>
+    <p id="pesan" role="status" aria-live="polite"></p>
+    <p class="catatan">Data tersimpan di browser (localStorage). File backup mingguan hanya berisi minggu yang sedang dibuka; untuk memulihkan semuanya, upload semua file mingguan atau pakai "Download semua data". Upload tidak menimpa data yang sudah ada, hanya menambahkan yang belum ada.</p>
+  </section>
+</main>
+
+<script>
+(function(){
+  var KEY = "catatan-uang-saku-v1";
+  var KAT = {
+    out: ["Makan & jajan","Transport","Sekolah","Pulsa & kuota","Hiburan","Lainnya"],
+    in:  ["Uang saku orang tua","Saldo awal","Lainnya"]
+  };
+  var tx = [], jenis = "out", offset = 0;
+  var $ = function(id){ return document.getElementById(id); };
+  var rp = function(n){ return (n < 0 ? "-" : "") + "Rp" + new Intl.NumberFormat("id-ID").format(Math.abs(n)); };
+
+  function muat(){
+    try { var d = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(d)) tx = d; } catch(e){ tx = []; }
+  }
+  function simpan(){
+    try { localStorage.setItem(KEY, JSON.stringify(tx)); }
+    catch(e){ pesan("Gagal menyimpan ke browser. Download backup sekarang supaya data aman.", true); }
+  }
+  function pesan(t, err){ var p = $("pesan"); p.textContent = t; p.style.color = err ? "var(--keluar)" : "var(--masuk)"; }
+
+  function fmt(d){
+    return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+  }
+  function parse(s){ var p = s.split("-"); return new Date(+p[0], +p[1]-1, +p[2]); }
+  function senin(d){ var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay()+6)%7)); return x; }
+  function rentang(){
+    var s = senin(new Date()); s.setDate(s.getDate() + offset*7);
+    var e = new Date(s); e.setDate(e.getDate()+6);
+    return { s: fmt(s), e: fmt(e), sd: s, ed: e };
+  }
+  function tglPendek(d){ return d.toLocaleDateString("id-ID",{day:"numeric",month:"short"}); }
+
+  function isiKategori(){
+    var sel = $("kategori"); sel.innerHTML = "";
+    KAT[jenis].forEach(function(k){ var o = document.createElement("option"); o.textContent = k; sel.appendChild(o); });
+  }
+  function setJenis(j){
+    jenis = j;
+    $("bKeluar").setAttribute("aria-pressed", j === "out");
+    $("bMasuk").setAttribute("aria-pressed", j === "in");
+    isiKategori();
+  }
+  function jumlahkan(list, t){ return list.filter(function(x){return x.type===t;}).reduce(function(a,x){return a+x.amount;},0); }
+
+  function render(){
+    var masuk = jumlahkan(tx,"in"), keluar = jumlahkan(tx,"out");
+    $("saldo").textContent = rp(masuk - keluar);
+    $("totMasuk").textContent = rp(masuk);
+    $("totKeluar").textContent = rp(keluar);
+
+    var r = rentang();
+    $("labelMinggu").textContent = tglPendek(r.sd) + " – " + tglPendek(r.ed) + (offset===0 ? " (minggu ini)" : "");
+    $("next").disabled = offset >= 0;
+    $("next").style.opacity = offset >= 0 ? .4 : 1;
+
+    var mg = tx.filter(function(x){ return x.date >= r.s && x.date <= r.e; })
+               .sort(function(a,b){ return a.date < b.date ? 1 : a.date > b.date ? -1 : (a.id < b.id ? 1 : -1); });
+    var wm = jumlahkan(mg,"in"), wk = jumlahkan(mg,"out");
+    $("wMasuk").textContent = rp(wm);
+    $("wKeluar").textContent = rp(wk);
+    var sel = $("wSelisih"); sel.textContent = rp(wm - wk);
+    sel.className = (wm - wk) >= 0 ? "in-t" : "out-t";
+
+    var per = {};
+    mg.filter(function(x){return x.type==="out";}).forEach(function(x){ per[x.cat] = (per[x.cat]||0) + x.amount; });
+    var b = $("batang"); b.innerHTML = "";
+    Object.keys(per).sort(function(a,c){return per[c]-per[a];}).forEach(function(k){
+      var row = document.createElement("div");
+      var n = document.createElement("span"); n.textContent = k;
+      var w = document.createElement("span"); var i = document.createElement("i"); i.style.width = Math.max(3, per[k]/wk*100) + "%"; w.appendChild(i);
+      var v = document.createElement("span"); v.textContent = rp(per[k]);
+      row.appendChild(n); row.appendChild(w); row.appendChild(v); b.appendChild(row);
+    });
+
+    var ul = $("daftar"); ul.innerHTML = "";
+    if (!mg.length){ var k = document.createElement("li"); k.className = "kosong"; k.textContent = "Belum ada transaksi di minggu ini."; ul.appendChild(k); }
+    mg.forEach(function(x){
+      var li = document.createElement("li");
+      var isi = document.createElement("div"); isi.className = "isi";
+      var a = document.createElement("strong"); a.textContent = x.cat;
+      var s = document.createElement("span");
+      s.textContent = parse(x.date).toLocaleDateString("id-ID",{weekday:"short",day:"numeric",month:"short"}) + (x.note ? " · " + x.note : "");
+      isi.appendChild(a); isi.appendChild(s);
+      var j = document.createElement("span"); j.className = x.type==="in" ? "in-t" : "out-t";
+      j.textContent = (x.type==="in" ? "+" : "-") + rp(x.amount);
+      var h = document.createElement("button"); h.className = "hapus"; h.textContent = "Hapus"; h.setAttribute("aria-label","Hapus transaksi " + x.cat);
+      h.onclick = function(){ if (confirm("Hapus transaksi ini?")){ tx = tx.filter(function(t){return t.id!==x.id;}); simpan(); render(); } };
+      li.appendChild(isi); li.appendChild(j); li.appendChild(h); ul.appendChild(li);
+    });
+  }
+
+  function unduh(nama, data){
+    var blob = new Blob([JSON.stringify(data, null, 2)], {type:"application/json"});
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nama;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+  }
+  function bungkus(list, minggu){
+    return {
+      app: "catatan-uang-saku", versi: 1, diunduh: new Date().toISOString(), minggu: minggu,
+      ringkasan: { masuk: jumlahkan(list,"in"), keluar: jumlahkan(list,"out"), selisih: jumlahkan(list,"in") - jumlahkan(list,"out") },
+      transaksi: list
+    };
+  }
+
+  $("bKeluar").onclick = function(){ setJenis("out"); };
+  $("bMasuk").onclick = function(){ setJenis("in"); };
+  $("prev").onclick = function(){ offset--; render(); };
+  $("next").onclick = function(){ if (offset < 0){ offset++; render(); } };
+
+  $("form").onsubmit = function(e){
+    e.preventDefault();
+    var jml = Math.round(Number($("jumlah").value));
+    if (!(jml > 0)){ pesan("Jumlah harus lebih dari 0.", true); return; }
+    tx.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2,7), type: jenis, amount: jml,
+              cat: $("kategori").value, note: $("catatanInput").value.trim(), date: $("tanggal").value });
+    simpan();
+    $("jumlah").value = ""; $("catatanInput").value = "";
+    var d = parse($("tanggal").value), r = rentang();
+    var diff = Math.round((senin(d) - senin(new Date())) / (7*24*3600*1000));
+    offset = Math.min(0, diff);
+    pesan("Tersimpan.");
+    render();
+  };
+
+  $("dlMinggu").onclick = function(){
+    var r = rentang();
+    var list = tx.filter(function(x){ return x.date >= r.s && x.date <= r.e; });
+    unduh("keuangan-minggu-" + r.s + ".json", bungkus(list, { mulai: r.s, selesai: r.e }));
+    pesan("File minggu " + r.s + " sampai " + r.e + " sudah diunduh (" + list.length + " transaksi).");
+  };
+  $("dlSemua").onclick = function(){
+    unduh("keuangan-semua-" + fmt(new Date()) + ".json", bungkus(tx, null));
+    pesan("Semua data (" + tx.length + " transaksi) sudah diunduh.");
+  };
+
+  $("ul").onclick = function(){ $("file").click(); };
+  $("file").onchange = function(e){
+    var f = e.target.files[0]; if (!f) return;
+    var rd = new FileReader();
+    rd.onload = function(){
+      try {
+        var d = JSON.parse(rd.result);
+        var arr = Array.isArray(d) ? d : d.transaksi;
+        if (!Array.isArray(arr)) throw new Error("format");
+        var ada = {}; tx.forEach(function(x){ ada[x.id] = true; });
+        var baru = 0, lewat = 0;
+        arr.forEach(function(x){
+          var ok = x && typeof x.id === "string" && (x.type==="in" || x.type==="out") &&
+                   Number.isFinite(x.amount) && x.amount > 0 && /^\d{4}-\d{2}-\d{2}$/.test(x.date);
+          if (!ok){ lewat++; return; }
+          if (ada[x.id]){ lewat++; return; }
+          tx.push({ id: x.id, type: x.type, amount: Math.round(x.amount), cat: String(x.cat || "Lainnya").slice(0,40),
+                    note: String(x.note || "").slice(0,80), date: x.date });
+          ada[x.id] = true; baru++;
+        });
+        simpan(); render();
+        pesan(baru + " transaksi dipulihkan, " + lewat + " dilewati (sudah ada atau tidak valid).");
+      } catch(err){ pesan("File tidak bisa dibaca. Pakai file .json hasil download dari aplikasi ini.", true); }
+      $("file").value = "";
+    };
+    rd.readAsText(f);
+  };
+
+  $("tanggal").value = fmt(new Date());
+  muat(); setJenis("out"); render();
+})();
+</script>
+</body>
+</html>
 
