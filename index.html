@@ -1,9 +1,21 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Catatan Uang Saku</title>
+
+<!-- Identitas dan logo aplikasi -->
+<meta name="theme-color" content="#0f5a4d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Uang Saku">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+<link rel="icon" type="image/png" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="manifest" href="./manifest.json">
+
 <style>
   :root{
     --kertas:#eef2ec; --kartu:#fbfcf9; --tinta:#17302b; --redup:#5d716b;
@@ -114,7 +126,7 @@
       <input id="file" type="file" accept="application/json,.json" hidden>
     </div>
     <p id="pesan" role="status" aria-live="polite"></p>
-    <p class="catatan">Data tersimpan di browser (localStorage). File backup mingguan hanya berisi minggu yang sedang dibuka; untuk memulihkan semuanya, upload semua file mingguan atau pakai &ldquo;Download semua data&rdquo;. Upload tidak menimpa data yang sudah ada, hanya menambahkan yang belum ada.</p>
+    <p class="catatan">Data tersimpan di browser (localStorage). File backup mingguan hanya berisi minggu yang sedang dibuka; untuk memulihkan semuanya, upload semua file mingguan atau pakai "Download semua data". Upload tidak menimpa data yang sudah ada, hanya menambahkan yang belum ada.</p>
   </section>
 </main>
 
@@ -181,8 +193,8 @@
     var sel = $("wSelisih"); sel.textContent = rp(wm - wk);
     sel.className = (wm - wk) >= 0 ? "in-t" : "out-t";
 
-    // pengeluaran per kategori
-    var per = {}; mg.filter(function(x){return x.type==="out";}).forEach(function(x){ per[x.cat] = (per[x.cat]||0) + x.amount; });
+    var per = {};
+    mg.filter(function(x){return x.type==="out";}).forEach(function(x){ per[x.cat] = (per[x.cat]||0) + x.amount; });
     var b = $("batang"); b.innerHTML = "";
     Object.keys(per).sort(function(a,c){return per[c]-per[a];}).forEach(function(k){
       var row = document.createElement("div");
@@ -223,7 +235,6 @@
     };
   }
 
-  // events
   $("bKeluar").onclick = function(){ setJenis("out"); };
   $("bMasuk").onclick = function(){ setJenis("in"); };
   $("prev").onclick = function(){ offset--; render(); };
@@ -238,7 +249,6 @@
     simpan();
     $("jumlah").value = ""; $("catatanInput").value = "";
     var d = parse($("tanggal").value), r = rentang();
-    // pindah ke minggu transaksi yang baru disimpan
     var diff = Math.round((senin(d) - senin(new Date())) / (7*24*3600*1000));
     offset = Math.min(0, diff);
     pesan("Tersimpan.");
