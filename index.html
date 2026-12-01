@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#09111f">
   <title>LIFE OS — Personal Dashboard</title>
+  <link rel="icon" href="./icon-512.png?v=3" type="image/png">
+    <link rel="apple-touch-icon" href="./icon-512.png">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -363,6 +365,21 @@
 
     .field textarea { min-height: 85px; resize: vertical; }
 
+    /* Samakan tinggi semua kolom; input tanggal di iOS punya ukuran bawaan sendiri */
+    .field input,
+    .field select { height: 44px; }
+
+    .field input[type="date"] {
+      display: block;
+      -webkit-appearance: none;
+      appearance: none;
+      line-height: normal;
+      text-align: left;
+    }
+
+    .field input[type="date"]::-webkit-date-and-time-value { min-height: 1.2em; text-align: left; }
+    .field input[type="date"]::-webkit-datetime-edit { padding: 0; }
+
     .field input:focus,
     .field select:focus,
     .field textarea:focus {
@@ -550,7 +567,7 @@
       .stat strong { font-size: 21px; }
 
       .form-grid { grid-template-columns: 1fr 1fr; }
-      .field input, .field select { padding: 11px 8px; font-size: 13px; }
+      .field input, .field select { padding: 0 10px; font-size: 16px; }
       .timer-wrap { padding: 16px 5px; }
     }
 
