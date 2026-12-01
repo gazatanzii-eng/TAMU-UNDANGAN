@@ -1,637 +1,292 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Buku Tamu Pernikahan</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        wedding: {
-                            50: '#fdf8f6',
-                            100: '#f2e8e5',
-                            200: '#eaddd7',
-                            300: '#e0cec7',
-                            400: '#d2bab0',
-                            500: '#a37c6e',
-                            600: '#8c6558',
-                            700: '#735045',
-                            800: '#5c3e35',
-                            900: '#462d25',
-                        }
-                    },
-                    fontFamily: {
-                        serif: ['"Playfair Display"', 'serif'],
-                        sans: ['Inter', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        body {
-            background-color: #fdf8f6;
-            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23a37c6e' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
-        }
-        
-        /* Toast Animation */
-        @keyframes slideInRight {
-            from { transform: translateX(100%); opacity: 0; }
-            to { transform: translateX(0); opacity: 1; }
-        }
-        @keyframes fadeOut {
-            from { opacity: 1; }
-            to { opacity: 0; }
-        }
-        .toast-enter {
-            animation: slideInRight 0.3s ease-out forwards;
-        }
-        .toast-exit {
-            animation: fadeOut 0.3s ease-out forwards;
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catatan Uang Saku</title>
+<style>
+  :root{
+    --kertas:#eef2ec; --kartu:#fbfcf9; --tinta:#17302b; --redup:#5d716b;
+    --garis:#d3ddd5; --hijau:#0f5a4d; --masuk:#1b7a5a; --keluar:#b6452f; --emas:#e3a72f;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--kertas);color:var(--tinta);
+    font:16px/1.5 "Trebuchet MS","Segoe UI",system-ui,sans-serif}
+  main{max-width:720px;margin:0 auto;padding:16px 16px 48px}
+  .saldo{background:var(--hijau);color:#f3f8f4;border-radius:18px;padding:24px 22px;margin-bottom:16px;
+    border-bottom:6px solid var(--emas)}
+  .saldo p{margin:0;opacity:.8}
+  .saldo h1{margin:2px 0 14px;font-size:clamp(2rem,9vw,3rem);line-height:1.1;letter-spacing:-.02em}
+  .saldo .baris{display:flex;gap:22px;flex-wrap:wrap}
+  .saldo b{display:block;font-size:1.1rem}
+  .kartu{background:var(--kartu);border:1px solid var(--garis);border-radius:14px;padding:18px;margin-bottom:16px}
+  h2{margin:0 0 12px;font-size:1.1rem}
+  form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  label{display:flex;flex-direction:column;gap:4px;font-size:.88rem;color:var(--redup)}
+  label.penuh{grid-column:1/-1}
+  input,select,button{font:inherit}
+  input,select{padding:10px;border:1px solid var(--garis);border-radius:8px;background:#fff;color:var(--tinta)}
+  button{cursor:pointer;border:0;border-radius:8px;padding:10px 14px;background:var(--hijau);color:#fff;font-weight:600}
+  button.tipis{background:transparent;color:var(--hijau);border:1px solid var(--hijau)}
+  button.hapus{background:transparent;color:var(--keluar);padding:4px 8px;font-weight:400}
+  button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--emas);outline-offset:2px}
+  .jenis{grid-column:1/-1;display:flex;gap:8px}
+  .jenis button{flex:1;background:#fff;color:var(--tinta);border:1px solid var(--garis)}
+  .jenis button[aria-pressed="true"].out{background:var(--keluar);color:#fff;border-color:var(--keluar)}
+  .jenis button[aria-pressed="true"].in{background:var(--masuk);color:#fff;border-color:var(--masuk)}
+  .nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+  .nav strong{text-align:center}
+  .ringkas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+  .ringkas div{background:var(--kertas);border-radius:10px;padding:10px}
+  .ringkas small{display:block;color:var(--redup)}
+  .ringkas b{font-size:1rem}
+  .batang{margin:0 0 14px}
+  .batang div{display:grid;grid-template-columns:120px 1fr auto;gap:8px;align-items:center;font-size:.9rem;margin-bottom:6px}
+  .batang i{display:block;height:10px;border-radius:5px;background:var(--keluar);min-width:3px}
+  ul{list-style:none;margin:0;padding:0}
+  li{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--garis)}
+  li .isi{flex:1;min-width:0}
+  li .isi span{display:block;color:var(--redup);font-size:.83rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .in-t{color:var(--masuk);font-weight:700}.out-t{color:var(--keluar);font-weight:700}
+  .aksi{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .kosong{color:var(--redup);padding:12px 0}
+  #pesan{min-height:1.4em;margin:10px 0 0;font-size:.92rem}
+  .catatan{font-size:.85rem;color:var(--redup);margin:10px 0 0}
+  @media(max-width:480px){.ringkas{grid-template-columns:1fr}.batang div{grid-template-columns:90px 1fr auto}}
+</style>
 </head>
-<body class="font-sans text-stone-800 antialiased min-h-screen pb-12">
-
-    <!-- Landing Page -->
-    <div id="landing-page" class="max-w-4xl mx-auto px-4 py-20 min-h-screen flex flex-col items-center justify-center">
-        <h1 class="font-serif text-4xl md:text-5xl font-bold text-wedding-900 text-center mb-4">Pilih Acara</h1>
-        <p class="text-stone-500 text-center mb-12">Silakan pilih jenis buku tamu untuk memulai pencatatan</p>
-        
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full">
-            <!-- Card Pernikahan -->
-            <button onclick="showApp('pernikahan')" class="group bg-white p-8 rounded-2xl shadow-sm border border-wedding-200 hover:shadow-xl hover:border-wedding-400 transition-all text-center flex flex-col items-center">
-                <div class="w-20 h-20 bg-wedding-50 rounded-full flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-                    <i class="fa-solid fa-rings text-4xl text-wedding-500"></i>
-                </div>
-                <h2 class="font-serif text-2xl font-bold text-wedding-900 mb-2">Buku Tamu Pernikahan</h2>
-                <p class="text-stone-500 text-sm">Catat kehadiran dan sumbangan tamu undangan pernikahan</p>
-            </button>
-
-            <!-- Card Anak -->
-            <button onclick="showApp('anak')" class="group bg-white p-8 rounded-2xl shadow-sm border border-blue-200 hover:shadow-xl hover:border-blue-400 transition-all text-center flex flex-col items-center">
-                <div class="w-20 h-20 bg-blue-50 rounded-full flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-                    <i class="fa-solid fa-child-reaching text-4xl text-blue-500"></i>
-                </div>
-                <h2 class="font-serif text-2xl font-bold text-blue-900 mb-2">Buku Tamu Anak</h2>
-                <p class="text-stone-500 text-sm">Catat kehadiran dan kado tamu undangan syukuran anak</p>
-            </button>
-        </div>
+<body>
+<main>
+  <header class="saldo">
+    <p>Uang yang aku punya sekarang</p>
+    <h1 id="saldo">Rp0</h1>
+    <div class="baris">
+      <span>Total masuk <b id="totMasuk">Rp0</b></span>
+      <span>Total keluar <b id="totKeluar">Rp0</b></span>
     </div>
+  </header>
 
-    <!-- Main App Container -->
-    <div id="app-page" class="hidden">
-        
-        <!-- Header -->
-        <header class="bg-white shadow-sm border-b border-wedding-200 sticky top-0 z-10">
-            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 md:py-6 flex items-center justify-between">
-                <button onclick="showLanding()" class="text-stone-500 hover:text-stone-800 transition-colors flex items-center font-medium bg-stone-100 hover:bg-stone-200 px-3 py-2 rounded-lg">
-                    <i class="fa-solid fa-arrow-left mr-2"></i> <span class="hidden sm:inline">Kembali</span>
-                </button>
-                <div class="text-center flex-1">
-                    <h1 id="app-title" class="font-serif text-xl md:text-3xl font-bold text-wedding-800">
-                        <i class="fa-solid fa-rings text-wedding-400 mr-2 text-2xl"></i>
-                        Buku Tamu Pernikahan
-                    </h1>
-                </div>
-                <div class="w-24"></div> <!-- Spacer for centering -->
-            </div>
-        </header>
+  <section class="kartu">
+    <h2>Catat transaksi</h2>
+    <form id="form">
+      <div class="jenis" role="group" aria-label="Jenis transaksi">
+        <button type="button" class="out" id="bKeluar" aria-pressed="true">Pengeluaran</button>
+        <button type="button" class="in" id="bMasuk" aria-pressed="false">Pemasukan</button>
+      </div>
+      <label>Jumlah (Rp)
+        <input id="jumlah" type="number" min="1" step="1" inputmode="numeric" required placeholder="15000">
+      </label>
+      <label>Tanggal
+        <input id="tanggal" type="date" required>
+      </label>
+      <label>Kategori
+        <select id="kategori"></select>
+      </label>
+      <label>Catatan (boleh kosong)
+        <input id="catatanInput" type="text" maxlength="80" placeholder="mis. nasi goreng">
+      </label>
+      <label class="penuh"><button type="submit">Simpan</button></label>
+    </form>
+  </section>
 
-        <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
-            
-            <!-- Summary Cards -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
-                <div class="bg-white rounded-xl shadow-sm border border-wedding-100 p-4 flex items-center space-x-4">
-                    <div class="p-3 bg-wedding-50 text-wedding-600 rounded-full">
-                        <i class="fa-solid fa-users text-xl"></i>
-                    </div>
-                    <div>
-                        <p class="text-xs text-stone-500 uppercase tracking-wider font-semibold">Total Tamu</p>
-                        <p class="text-2xl font-bold text-wedding-900" id="stat-total">0</p>
-                    </div>
-                </div>
-                <div class="bg-white rounded-xl shadow-sm border border-emerald-100 p-4 flex items-center space-x-4">
-                    <div class="p-3 bg-emerald-50 text-emerald-600 rounded-full">
-                        <i class="fa-solid fa-wallet text-xl"></i>
-                    </div>
-                    <div>
-                        <p class="text-xs text-stone-500 uppercase tracking-wider font-semibold">Total Sumbangan</p>
-                        <p class="text-2xl font-bold text-emerald-700" id="stat-sumbangan">Rp 0</p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="flex flex-col lg:flex-row gap-8">
-                
-                <!-- Form Section -->
-                <div class="w-full lg:w-1/3">
-                    <div class="bg-white rounded-2xl shadow-sm border border-wedding-200 p-6 sticky top-28">
-                        <h2 class="font-serif text-xl font-semibold text-wedding-900 mb-6 flex items-center">
-                            <i class="fa-solid fa-user-plus mr-2 text-wedding-500"></i> Tambah Tamu Baru
-                        </h2>
-                        
-                        <form id="guestForm" class="space-y-5">
-                            <div>
-                                <label for="name" class="block text-sm font-medium text-stone-700 mb-1">Nama Lengkap</label>
-                                <input type="text" id="name" required placeholder="Contoh: Budi Santoso"
-                                    class="w-full px-4 py-2.5 rounded-lg border border-stone-300 focus:ring-2 focus:ring-wedding-400 focus:border-wedding-400 transition-colors outline-none bg-stone-50 focus:bg-white text-sm">
-                            </div>
-
-                            <div>
-                                <label for="alamat" class="block text-sm font-medium text-stone-700 mb-1">Alamat Lengkap</label>
-                                <textarea id="alamat" required placeholder="Contoh: Jl. Sudirman No. 1, Jakarta" rows="3"
-                                    class="w-full px-4 py-2.5 rounded-lg border border-stone-300 focus:ring-2 focus:ring-wedding-400 focus:border-wedding-400 transition-colors outline-none bg-stone-50 focus:bg-white text-sm resize-none"></textarea>
-                            </div>
-
-                            <div>
-                                <label for="sumbangan" class="block text-sm font-medium text-stone-700 mb-1">Jumlah Sumbangan (Rp)</label>
-                                <input type="number" id="sumbangan" required placeholder="Contoh: 100000" min="0"
-                                    class="w-full px-4 py-2.5 rounded-lg border border-stone-300 focus:ring-2 focus:ring-wedding-400 focus:border-wedding-400 transition-colors outline-none bg-stone-50 focus:bg-white text-sm">
-                            </div>
-
-                            <button type="submit" 
-                                class="w-full bg-wedding-600 hover:bg-wedding-700 text-white font-medium py-3 px-4 rounded-lg transition-colors duration-200 shadow-md flex justify-center items-center mt-4">
-                                <i class="fa-solid fa-save mr-2"></i> Simpan Data Tamu
-                            </button>
-                        </form>
-                    </div>
-                </div>
-
-                <!-- List Section -->
-                <div class="w-full lg:w-2/3">
-                    <div class="bg-white rounded-2xl shadow-sm border border-wedding-200 overflow-hidden flex flex-col h-full">
-                        
-                        <!-- Search Bar -->
-                        <div class="p-6 border-b border-wedding-100 bg-wedding-50/50 flex flex-col sm:flex-row justify-between items-center gap-4">
-                            <h2 class="font-serif text-xl font-semibold text-wedding-900 flex-1">
-                                Daftar Hadir
-                            </h2>
-                            <div class="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
-                                <div class="relative w-full sm:w-64">
-                                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                        <i class="fa-solid fa-search text-stone-400"></i>
-                                    </div>
-                                    <input type="text" id="searchInput" placeholder="Cari nama / alamat..." 
-                                        class="w-full pl-10 pr-4 py-2 rounded-full border border-stone-200 focus:ring-2 focus:ring-wedding-400 focus:border-wedding-400 outline-none text-sm bg-white shadow-inner">
-                                </div>
-                                <input type="file" id="excelFileInput" accept=".xlsx, .xls" class="hidden" onchange="handleImport(event)">
-                                <button onclick="document.getElementById('excelFileInput').click()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-full text-sm font-medium transition-colors shadow-sm flex items-center justify-center whitespace-nowrap">
-                                    <i class="fa-solid fa-file-import mr-2"></i> Import Excel
-                                </button>
-                                <button onclick="exportToExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-full text-sm font-medium transition-colors shadow-sm flex items-center justify-center whitespace-nowrap">
-                                    <i class="fa-solid fa-file-excel mr-2"></i> Export Excel
-                                </button>
-                                <button onclick="deleteAllGuests()" class="bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 rounded-full text-sm font-medium transition-colors shadow-sm flex items-center justify-center whitespace-nowrap">
-                                    <i class="fa-solid fa-trash-can mr-2"></i> Hapus Semua
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Table -->
-                        <div class="overflow-x-auto">
-                            <table class="w-full text-left border-collapse">
-                                <thead>
-                                    <tr class="bg-stone-50 text-stone-500 text-xs uppercase tracking-wider border-b border-stone-200">
-                                        <th class="py-4 px-6 font-semibold w-12 text-center">No.</th>
-                                        <th class="py-4 px-6 font-semibold">NAMA</th>
-                                        <th class="py-4 px-6 font-semibold">ALAMAT</th>
-                                        <th class="py-4 px-6 font-semibold">NOMINAL</th>
-                                        <th class="py-4 px-6 font-semibold text-center">Aksi</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="guestTableBody" class="divide-y divide-stone-100 text-sm">
-                                    <!-- Data will be injected here via JS -->
-                                </tbody>
-                            </table>
-                        </div>
-                        
-                        <!-- Empty State -->
-                        <div id="emptyState" class="hidden flex-col items-center justify-center py-16 px-4 text-center">
-                            <div class="w-20 h-20 bg-wedding-50 rounded-full flex items-center justify-center mb-4">
-                                <i class="fa-solid fa-book-open-reader text-3xl text-wedding-400"></i>
-                            </div>
-                            <h3 class="text-lg font-serif font-medium text-stone-800 mb-1">Belum ada tamu</h3>
-                            <p class="text-stone-500 text-sm max-w-sm">Data tamu undangan yang Anda tambahkan akan muncul di sini.</p>
-                        </div>
-
-                    </div>
-                </div>
-
-            </div>
-        </main>
+  <section class="kartu">
+    <h2>Rincian per minggu</h2>
+    <div class="nav">
+      <button class="tipis" id="prev" aria-label="Minggu sebelumnya">&lsaquo; Sebelumnya</button>
+      <strong id="labelMinggu"></strong>
+      <button class="tipis" id="next" aria-label="Minggu berikutnya">Berikutnya &rsaquo;</button>
     </div>
-
-    <!-- Toast Notification Container -->
-    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-3"></div>
-
-    <!-- Confirm Modal -->
-    <div id="confirmModal" class="fixed inset-0 z-50 hidden bg-stone-900/50 flex items-center justify-center backdrop-blur-sm transition-opacity opacity-0 duration-200">
-        <div class="bg-white rounded-2xl shadow-xl p-6 max-w-md w-full mx-4 transform scale-95 transition-transform duration-200">
-            <h3 class="text-xl font-bold text-stone-900 mb-2">Hapus Semua Data?</h3>
-            <p class="text-stone-500 mb-6">Apakah Anda yakin ingin menghapus SEMUA data daftar hadir? Tindakan ini tidak dapat dibatalkan.</p>
-            <div class="flex justify-end space-x-3">
-                <button onclick="closeConfirmModal()" class="px-4 py-2 text-stone-600 bg-stone-100 hover:bg-stone-200 rounded-lg font-medium transition-colors">Batal</button>
-                <button onclick="executeDeleteAll()" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-lg font-medium transition-colors">Ya, Hapus Semua</button>
-            </div>
-        </div>
+    <div class="ringkas">
+      <div><small>Masuk</small><b id="wMasuk" class="in-t">Rp0</b></div>
+      <div><small>Keluar</small><b id="wKeluar" class="out-t">Rp0</b></div>
+      <div><small>Selisih</small><b id="wSelisih">Rp0</b></div>
     </div>
+    <div class="batang" id="batang"></div>
+    <ul id="daftar"></ul>
+  </section>
 
-    <script>
-        // Formatter untuk Rupiah
-        const formatRupiah = (angka) => {
-            return new Intl.NumberFormat('id-ID', {
-                style: 'currency',
-                currency: 'IDR',
-                minimumFractionDigits: 0,
-                maximumFractionDigits: 0
-            }).format(angka);
-        };
+  <section class="kartu">
+    <h2>Backup data</h2>
+    <div class="aksi">
+      <button id="dlMinggu">Download minggu ini</button>
+      <button id="dlSemua" class="tipis">Download semua data</button>
+      <button id="ul" class="tipis">Upload backup</button>
+      <input id="file" type="file" accept="application/json,.json" hidden>
+    </div>
+    <p id="pesan" role="status" aria-live="polite"></p>
+    <p class="catatan">Data tersimpan di browser (localStorage). File backup mingguan hanya berisi minggu yang sedang dibuka; untuk memulihkan semuanya, upload semua file mingguan atau pakai &ldquo;Download semua data&rdquo;. Upload tidak menimpa data yang sudah ada, hanya menambahkan yang belum ada.</p>
+  </section>
+</main>
 
-        // State Management
-        let currentEvent = 'pernikahan'; // 'pernikahan' or 'anak'
-        const storageKey = 'bukuTamuData';
-        
-        // Data dimulai dalam keadaan kosong
-        let eventData = {
-            'pernikahan': [],
-            'anak': []
-        };
+<script>
+(function(){
+  var KEY = "catatan-uang-saku-v1";
+  var KAT = {
+    out: ["Makan & jajan","Transport","Sekolah","Pulsa & kuota","Hiburan","Lainnya"],
+    in:  ["Uang saku orang tua","Saldo awal","Lainnya"]
+  };
+  var tx = [], jenis = "out", offset = 0;
+  var $ = function(id){ return document.getElementById(id); };
+  var rp = function(n){ return (n < 0 ? "-" : "") + "Rp" + new Intl.NumberFormat("id-ID").format(Math.abs(n)); };
 
-        // Memuat data dari localStorage jika sebelumnya sudah ada
-        const savedData = localStorage.getItem(storageKey);
-        if (savedData) {
-            try {
-                const parsedData = JSON.parse(savedData);
-                if (parsedData.pernikahan) eventData.pernikahan = parsedData.pernikahan;
-                if (parsedData.anak) eventData.anak = parsedData.anak;
-            } catch (e) {
-                console.error("Gagal membaca local storage", e);
-            }
-        }
+  function muat(){
+    try { var d = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(d)) tx = d; } catch(e){ tx = []; }
+  }
+  function simpan(){
+    try { localStorage.setItem(KEY, JSON.stringify(tx)); }
+    catch(e){ pesan("Gagal menyimpan ke browser. Download backup sekarang supaya data aman.", true); }
+  }
+  function pesan(t, err){ var p = $("pesan"); p.textContent = t; p.style.color = err ? "var(--keluar)" : "var(--masuk)"; }
 
-        function getActiveGuests() {
-            return eventData[currentEvent];
-        }
+  function fmt(d){
+    return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+  }
+  function parse(s){ var p = s.split("-"); return new Date(+p[0], +p[1]-1, +p[2]); }
+  function senin(d){ var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay()+6)%7)); return x; }
+  function rentang(){
+    var s = senin(new Date()); s.setDate(s.getDate() + offset*7);
+    var e = new Date(s); e.setDate(e.getDate()+6);
+    return { s: fmt(s), e: fmt(e), sd: s, ed: e };
+  }
+  function tglPendek(d){ return d.toLocaleDateString("id-ID",{day:"numeric",month:"short"}); }
 
-        // Fungsi penyimpan ke LocalStorage
-        function saveData() {
-            localStorage.setItem(storageKey, JSON.stringify(eventData));
-        }
+  function isiKategori(){
+    var sel = $("kategori"); sel.innerHTML = "";
+    KAT[jenis].forEach(function(k){ var o = document.createElement("option"); o.textContent = k; sel.appendChild(o); });
+  }
+  function setJenis(j){
+    jenis = j;
+    $("bKeluar").setAttribute("aria-pressed", j === "out");
+    $("bMasuk").setAttribute("aria-pressed", j === "in");
+    isiKategori();
+  }
+  function jumlahkan(list, t){ return list.filter(function(x){return x.type===t;}).reduce(function(a,x){return a+x.amount;},0); }
 
-        // DOM Elements
-        const form = document.getElementById('guestForm');
-        const searchInput = document.getElementById('searchInput');
-        const tableBody = document.getElementById('guestTableBody');
-        const emptyState = document.getElementById('emptyState');
-        
-        // Stats Elements
-        const statTotal = document.getElementById('stat-total');
-        const statSumbangan = document.getElementById('stat-sumbangan');
+  function render(){
+    var masuk = jumlahkan(tx,"in"), keluar = jumlahkan(tx,"out");
+    $("saldo").textContent = rp(masuk - keluar);
+    $("totMasuk").textContent = rp(masuk);
+    $("totKeluar").textContent = rp(keluar);
 
-        // Navigation Functions
-        function showApp(event) {
-            currentEvent = event;
-            document.getElementById('landing-page').classList.add('hidden');
-            document.getElementById('app-page').classList.remove('hidden');
+    var r = rentang();
+    $("labelMinggu").textContent = tglPendek(r.sd) + " – " + tglPendek(r.ed) + (offset===0 ? " (minggu ini)" : "");
+    $("next").disabled = offset >= 0;
+    $("next").style.opacity = offset >= 0 ? .4 : 1;
 
-            const appTitle = document.getElementById('app-title');
-            
-            if (event === 'pernikahan') {
-                appTitle.innerHTML = `<i class="fa-solid fa-rings text-wedding-400 mr-2 text-2xl"></i> Buku Tamu Pernikahan`;
-            } else {
-                appTitle.innerHTML = `<i class="fa-solid fa-child-reaching text-blue-400 mr-2 text-2xl"></i> Buku Tamu Anak`;
-            }
+    var mg = tx.filter(function(x){ return x.date >= r.s && x.date <= r.e; })
+               .sort(function(a,b){ return a.date < b.date ? 1 : a.date > b.date ? -1 : (a.id < b.id ? 1 : -1); });
+    var wm = jumlahkan(mg,"in"), wk = jumlahkan(mg,"out");
+    $("wMasuk").textContent = rp(wm);
+    $("wKeluar").textContent = rp(wk);
+    var sel = $("wSelisih"); sel.textContent = rp(wm - wk);
+    sel.className = (wm - wk) >= 0 ? "in-t" : "out-t";
 
-            // Reset form dan pencarian saat ganti halaman
-            searchInput.value = '';
-            form.reset();
-            renderTable();
-        }
+    // pengeluaran per kategori
+    var per = {}; mg.filter(function(x){return x.type==="out";}).forEach(function(x){ per[x.cat] = (per[x.cat]||0) + x.amount; });
+    var b = $("batang"); b.innerHTML = "";
+    Object.keys(per).sort(function(a,c){return per[c]-per[a];}).forEach(function(k){
+      var row = document.createElement("div");
+      var n = document.createElement("span"); n.textContent = k;
+      var w = document.createElement("span"); var i = document.createElement("i"); i.style.width = Math.max(3, per[k]/wk*100) + "%"; w.appendChild(i);
+      var v = document.createElement("span"); v.textContent = rp(per[k]);
+      row.appendChild(n); row.appendChild(w); row.appendChild(v); b.appendChild(row);
+    });
 
-        function showLanding() {
-            document.getElementById('app-page').classList.add('hidden');
-            document.getElementById('landing-page').classList.remove('hidden');
-        }
+    var ul = $("daftar"); ul.innerHTML = "";
+    if (!mg.length){ var k = document.createElement("li"); k.className = "kosong"; k.textContent = "Belum ada transaksi di minggu ini."; ul.appendChild(k); }
+    mg.forEach(function(x){
+      var li = document.createElement("li");
+      var isi = document.createElement("div"); isi.className = "isi";
+      var a = document.createElement("strong"); a.textContent = x.cat;
+      var s = document.createElement("span");
+      s.textContent = parse(x.date).toLocaleDateString("id-ID",{weekday:"short",day:"numeric",month:"short"}) + (x.note ? " · " + x.note : "");
+      isi.appendChild(a); isi.appendChild(s);
+      var j = document.createElement("span"); j.className = x.type==="in" ? "in-t" : "out-t";
+      j.textContent = (x.type==="in" ? "+" : "-") + rp(x.amount);
+      var h = document.createElement("button"); h.className = "hapus"; h.textContent = "Hapus"; h.setAttribute("aria-label","Hapus transaksi " + x.cat);
+      h.onclick = function(){ if (confirm("Hapus transaksi ini?")){ tx = tx.filter(function(t){return t.id!==x.id;}); simpan(); render(); } };
+      li.appendChild(isi); li.appendChild(j); li.appendChild(h); ul.appendChild(li);
+    });
+  }
 
-        // Functions
-        function updateStats() {
-            const activeGuests = getActiveGuests();
-            statTotal.innerText = activeGuests.length;
-            const totalSumbangan = activeGuests.reduce((sum, guest) => sum + Number(guest.sumbangan), 0);
-            statSumbangan.innerText = formatRupiah(totalSumbangan);
-        }
+  function unduh(nama, data){
+    var blob = new Blob([JSON.stringify(data, null, 2)], {type:"application/json"});
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nama;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+  }
+  function bungkus(list, minggu){
+    return {
+      app: "catatan-uang-saku", versi: 1, diunduh: new Date().toISOString(), minggu: minggu,
+      ringkasan: { masuk: jumlahkan(list,"in"), keluar: jumlahkan(list,"out"), selisih: jumlahkan(list,"in") - jumlahkan(list,"out") },
+      transaksi: list
+    };
+  }
 
-        function renderTable(filterText = '') {
-            tableBody.innerHTML = '';
-            const activeGuests = getActiveGuests();
-            
-            const filteredGuests = activeGuests.filter(guest => 
-                guest.name.toLowerCase().includes(filterText.toLowerCase()) || 
-                guest.alamat.toLowerCase().includes(filterText.toLowerCase())
-            );
+  // events
+  $("bKeluar").onclick = function(){ setJenis("out"); };
+  $("bMasuk").onclick = function(){ setJenis("in"); };
+  $("prev").onclick = function(){ offset--; render(); };
+  $("next").onclick = function(){ if (offset < 0){ offset++; render(); } };
 
-            // Sort by newest first
-            filteredGuests.sort((a, b) => b.timestamp - a.timestamp);
+  $("form").onsubmit = function(e){
+    e.preventDefault();
+    var jml = Math.round(Number($("jumlah").value));
+    if (!(jml > 0)){ pesan("Jumlah harus lebih dari 0.", true); return; }
+    tx.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2,7), type: jenis, amount: jml,
+              cat: $("kategori").value, note: $("catatanInput").value.trim(), date: $("tanggal").value });
+    simpan();
+    $("jumlah").value = ""; $("catatanInput").value = "";
+    var d = parse($("tanggal").value), r = rentang();
+    // pindah ke minggu transaksi yang baru disimpan
+    var diff = Math.round((senin(d) - senin(new Date())) / (7*24*3600*1000));
+    offset = Math.min(0, diff);
+    pesan("Tersimpan.");
+    render();
+  };
 
-            if (filteredGuests.length === 0) {
-                emptyState.classList.remove('hidden');
-                emptyState.classList.add('flex');
-                tableBody.parentElement.classList.add('hidden'); // hide table
-            } else {
-                emptyState.classList.add('hidden');
-                emptyState.classList.remove('flex');
-                tableBody.parentElement.classList.remove('hidden'); // show table
+  $("dlMinggu").onclick = function(){
+    var r = rentang();
+    var list = tx.filter(function(x){ return x.date >= r.s && x.date <= r.e; });
+    unduh("keuangan-minggu-" + r.s + ".json", bungkus(list, { mulai: r.s, selesai: r.e }));
+    pesan("File minggu " + r.s + " sampai " + r.e + " sudah diunduh (" + list.length + " transaksi).");
+  };
+  $("dlSemua").onclick = function(){
+    unduh("keuangan-semua-" + fmt(new Date()) + ".json", bungkus(tx, null));
+    pesan("Semua data (" + tx.length + " transaksi) sudah diunduh.");
+  };
 
-                let currentTotal = 0;
-
-                filteredGuests.forEach((guest, index) => {
-                    currentTotal += Number(guest.sumbangan);
-                    const tr = document.createElement('tr');
-                    tr.className = 'hover:bg-wedding-50/50 transition-colors group';
-                    
-                    tr.innerHTML = `
-                        <td class="py-4 px-6 text-center text-stone-400 font-medium">${index + 1}</td>
-                        <td class="py-4 px-6 font-medium text-stone-800">${guest.name}</td>
-                        <td class="py-4 px-6 text-stone-600">${guest.alamat}</td>
-                        <td class="py-4 px-6 font-semibold text-emerald-600">${formatRupiah(guest.sumbangan)}</td>
-                        <td class="py-4 px-6 text-center">
-                            <button onclick="deleteGuest(${guest.id}, '${guest.name.replace(/'/g, "\\'")}')" 
-                                class="text-stone-400 hover:text-rose-600 transition-colors p-2 rounded-full hover:bg-rose-50 focus:outline-none"
-                                title="Hapus Data">
-                                <i class="fa-solid fa-trash-can"></i>
-                            </button>
-                        </td>
-                    `;
-                    tableBody.appendChild(tr);
-                });
-
-                // Menambahkan baris Total Nominal di paling bawah tabel
-                const totalTr = document.createElement('tr');
-                totalTr.className = 'bg-stone-50 border-t-2 border-stone-200 font-bold';
-                totalTr.innerHTML = `
-                    <td colspan="3" class="py-4 px-6 text-right text-stone-700 uppercase tracking-wider text-sm">Total Keseluruhan:</td>
-                    <td colspan="2" class="py-4 px-6 text-emerald-700 text-base">${formatRupiah(currentTotal)}</td>
-                `;
-                tableBody.appendChild(totalTr);
-            }
-            
-            updateStats();
-        }
-
-        function showToast(message, type = 'success') {
-            const container = document.getElementById('toastContainer');
-            const toast = document.createElement('div');
-            
-            const bgColor = type === 'success' ? 'bg-emerald-600' : 'bg-rose-600';
-            const icon = type === 'success' ? 'fa-check-circle' : 'fa-info-circle';
-
-            toast.className = `toast-enter flex items-center p-4 text-white rounded-xl shadow-lg ${bgColor} min-w-[250px] max-w-sm`;
-            toast.innerHTML = `
-                <i class="fa-solid ${icon} text-xl mr-3"></i>
-                <span class="font-medium text-sm">${message}</span>
-            `;
-
-            container.appendChild(toast);
-
-            // Remove toast after 3 seconds
-            setTimeout(() => {
-                toast.classList.replace('toast-enter', 'toast-exit');
-                setTimeout(() => {
-                    if (container.contains(toast)) {
-                        container.removeChild(toast);
-                    }
-                }, 300); // Wait for exit animation
-            }, 3000);
-        }
-
-        function exportToExcel() {
-            const activeGuests = getActiveGuests();
-
-            if (activeGuests.length === 0) {
-                showToast("Tidak ada data untuk diexport!", "error");
-                return;
-            }
-
-            // Hitung total sumbangan
-            const totalSumbangan = activeGuests.reduce((sum, guest) => sum + Number(guest.sumbangan), 0);
-
-            // Siapkan data untuk excel dengan format yang diinginkan
-            const exportData = activeGuests.map((guest, index) => ({
-                "No.": index + 1,
-                "NAMA": guest.name,
-                "ALAMAT": guest.alamat,
-                "NOMINAL": guest.sumbangan
-            }));
-
-            // Tambahkan baris Total di paling bawah
-            exportData.push({
-                "No.": "",
-                "NAMA": "",
-                "ALAMAT": "TOTAL KESELURUHAN",
-                "NOMINAL": totalSumbangan
-            });
-
-            // Buat worksheet dan workbook
-            const ws = XLSX.utils.json_to_sheet(exportData);
-            
-            // Atur lebar kolom agar rapi (!cols)
-            ws['!cols'] = [
-                { wch: 5 },   // Lebar kolom A (No.)
-                { wch: 30 },  // Lebar kolom B (Nama)
-                { wch: 50 },  // Lebar kolom C (Alamat)
-                { wch: 20 }   // Lebar kolom D (Nominal)
-            ];
-
-            const wb = XLSX.utils.book_new();
-            
-            const sheetName = currentEvent === 'pernikahan' ? "Buku Pernikahan" : "Buku Anak";
-            const fileName = currentEvent === 'pernikahan' ? "Buku_Tamu_Pernikahan.xlsx" : "Buku_Tamu_Anak.xlsx";
-
-            XLSX.utils.book_append_sheet(wb, ws, sheetName);
-
-            // Simpan file
-            XLSX.writeFile(wb, fileName);
-            showToast(`Berhasil mendownload ${fileName}!`, "success");
-        }
-
-        // Fungsi untuk Import File Excel
-        function handleImport(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                try {
-                    const data = new Uint8Array(e.target.result);
-                    const workbook = XLSX.read(data, {type: 'array'});
-                    
-                    // Ambil sheet pertama
-                    const firstSheetName = workbook.SheetNames[0];
-                    const worksheet = workbook.Sheets[firstSheetName];
-                    
-                    // Gunakan mode header: 1 untuk mendapatkan array of arrays
-                    // Ini sangat ampuh untuk melewati baris judul yang kosong di atas tabel
-                    const rows = XLSX.utils.sheet_to_json(worksheet, {header: 1});
-                    
-                    let importCount = 0;
-                    let headerRowIndex = -1;
-                    let colName = -1, colAlamat = -1, colNominal = -1;
-
-                    // 1. Cari baris yang merupakan header tabel (mengandung NAMA, ALAMAT, NOMINAL)
-                    for (let i = 0; i < rows.length; i++) {
-                        const row = rows[i];
-                        if (!Array.isArray(row)) continue;
-                        
-                        for (let j = 0; j < row.length; j++) {
-                            const cellValue = String(row[j] || '').trim().toUpperCase();
-                            if (cellValue === 'NAMA') colName = j;
-                            if (cellValue === 'ALAMAT') colAlamat = j;
-                            if (cellValue === 'NOMINAL') colNominal = j;
-                        }
-
-                        // Jika menemukan kolom NAMA, anggap baris ini adalah header tabel
-                        if (colName !== -1) {
-                            headerRowIndex = i;
-                            break;
-                        }
-                    }
-
-                    // 2. Ekstrak data jika header ditemukan
-                    if (headerRowIndex !== -1) {
-                        for (let i = headerRowIndex + 1; i < rows.length; i++) {
-                            const row = rows[i];
-                            if (!Array.isArray(row) || row.length === 0) continue;
-
-                            const name = row[colName] ? String(row[colName]).trim() : "";
-                            const alamat = colAlamat !== -1 && row[colAlamat] ? String(row[colAlamat]).trim() : "";
-                            const nominalRaw = colNominal !== -1 ? row[colNominal] : 0;
-
-                            // Abaikan baris total keseluruhan
-                            if (alamat.toUpperCase() === "TOTAL KESELURUHAN" || name.toUpperCase() === "TOTAL KESELURUHAN") continue;
-
-                            let sumbangan = 0;
-                            if (typeof nominalRaw === 'number') {
-                                sumbangan = nominalRaw;
-                            } else if (typeof nominalRaw === 'string') {
-                                // Ekstrak hanya angka saja dengan parseInt/Number
-                                sumbangan = parseInt(nominalRaw.replace(/[^0-9]/g, ''), 10) || 0;
-                            }
-
-                            // Hanya masukkan jika ada nama (baris tidak kosong)
-                            if (name) {
-                                eventData[currentEvent].push({
-                                    id: Date.now() + Math.random(), // Unique ID 
-                                    name: name,
-                                    alamat: alamat,
-                                    sumbangan: sumbangan,
-                                    timestamp: Date.now()
-                                });
-                                importCount++;
-                            }
-                        }
-                    }
-
-                    if (importCount > 0) {
-                        saveData(); // Simpan hasil import ke local storage
-                    }
-
-                    renderTable(searchInput.value);
-                    if (importCount > 0) {
-                        showToast(`Berhasil mengimpor ${importCount} tamu!`, "success");
-                    } else {
-                        showToast("Format tabel tidak ditemukan atau data kosong.", "error");
-                    }
-                } catch (error) {
-                    console.error("Error importing file:", error);
-                    showToast("Gagal membaca file Excel.", "error");
-                }
-            };
-            
-            reader.readAsArrayBuffer(file);
-            
-            // Kosongkan nilai input file agar file yang sama bisa diunggah lagi nanti
-            event.target.value = '';
-        }
-
-        // Event Listeners
-        form.addEventListener('submit', function(e) {
-            e.preventDefault();
-            
-            const name = document.getElementById('name').value.trim();
-            const alamat = document.getElementById('alamat').value.trim();
-            const sumbangan = document.getElementById('sumbangan').value;
-
-            if (!name || !alamat || !sumbangan) return;
-
-            const newGuest = {
-                id: Date.now(), // simple unique ID
-                name,
-                alamat,
-                sumbangan: Number(sumbangan),
-                timestamp: Date.now()
-            };
-
-            // Tambahkan ke array yang sedang aktif
-            eventData[currentEvent].push(newGuest);
-            saveData(); // Simpan ke local storage
-            renderTable(searchInput.value);
-            
-            // Reset form
-            form.reset();
-
-            showToast(`${name} berhasil ditambahkan!`, 'success');
+  $("ul").onclick = function(){ $("file").click(); };
+  $("file").onchange = function(e){
+    var f = e.target.files[0]; if (!f) return;
+    var rd = new FileReader();
+    rd.onload = function(){
+      try {
+        var d = JSON.parse(rd.result);
+        var arr = Array.isArray(d) ? d : d.transaksi;
+        if (!Array.isArray(arr)) throw new Error("format");
+        var ada = {}; tx.forEach(function(x){ ada[x.id] = true; });
+        var baru = 0, lewat = 0;
+        arr.forEach(function(x){
+          var ok = x && typeof x.id === "string" && (x.type==="in" || x.type==="out") &&
+                   Number.isFinite(x.amount) && x.amount > 0 && /^\d{4}-\d{2}-\d{2}$/.test(x.date);
+          if (!ok){ lewat++; return; }
+          if (ada[x.id]){ lewat++; return; }
+          tx.push({ id: x.id, type: x.type, amount: Math.round(x.amount), cat: String(x.cat || "Lainnya").slice(0,40),
+                    note: String(x.note || "").slice(0,80), date: x.date });
+          ada[x.id] = true; baru++;
         });
+        simpan(); render();
+        pesan(baru + " transaksi dipulihkan, " + lewat + " dilewati (sudah ada atau tidak valid).");
+      } catch(err){ pesan("File tidak bisa dibaca. Pakai file .json hasil download dari aplikasi ini.", true); }
+      $("file").value = "";
+    };
+    rd.readAsText(f);
+  };
 
-        searchInput.addEventListener('input', function(e) {
-            renderTable(e.target.value);
-        });
-
-        // Global function for inline onclick handler
-        window.deleteGuest = function(id, name) {
-            eventData[currentEvent] = eventData[currentEvent].filter(g => g.id !== id);
-            saveData(); // Simpan ke local storage setelah dihapus
-            renderTable(searchInput.value);
-            showToast(`${name} telah dihapus dari daftar.`, 'error');
-        };
-
-        window.deleteAllGuests = function() {
-            const activeGuests = getActiveGuests();
-            if (activeGuests.length === 0) {
-                showToast("Tidak ada data untuk dihapus.", 'error');
-                return;
-            }
-            const modal = document.getElementById('confirmModal');
-            modal.classList.remove('hidden');
-            setTimeout(() => {
-                modal.classList.remove('opacity-0');
-                modal.querySelector('div').classList.remove('scale-95');
-            }, 10);
-        };
-
-        window.closeConfirmModal = function() {
-            const modal = document.getElementById('confirmModal');
-            modal.classList.add('opacity-0');
-            modal.querySelector('div').classList.add('scale-95');
-            setTimeout(() => {
-                modal.classList.add('hidden');
-            }, 200);
-        };
-
-        window.executeDeleteAll = function() {
-            eventData[currentEvent] = [];
-            saveData();
-            renderTable(searchInput.value);
-            closeConfirmModal();
-            showToast("Semua data berhasil dihapus.", 'success');
-        };
-        
-    </script>
+  $("tanggal").value = fmt(new Date());
+  muat(); setJenis("out"); render();
+})();
+</script>
 </body>
 </html>
