@@ -5,8 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#09111f">
   <title>LIFE OS — Personal Dashboard</title>
-  <link rel="icon" href="./icon-512.png?v=3" type="image/png">
-    <link rel="apple-touch-icon" href="./icon-512.png">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1071,7 +1069,7 @@ import { getFirestore, doc, setDoc, onSnapshot }
         updatedAt: Date.now()
       })
         .then(() => setStatus('· Tersinkron ke cloud'))
-        .catch(() => setStatus('· Gagal sinkron, data tetap aman di perangkat ini'));
+        .catch(err => setStatus('· Gagal sinkron (' + (err.code || err.message) + '), data tetap aman di perangkat ini'));
     }, 600);
   }
 
@@ -1094,7 +1092,7 @@ import { getFirestore, doc, setDoc, onSnapshot }
         renderAll();
         setStatus('· Tersinkron ke cloud');
       } catch (e) { /* abaikan data cloud yang rusak */ }
-    }, () => setStatus('· Gagal terhubung ke cloud'));
+    }, err => setStatus('· Gagal terhubung ke cloud (' + (err.code || err.message) + ')'));
   }
 
   onAuthStateChanged(auth, user => {
